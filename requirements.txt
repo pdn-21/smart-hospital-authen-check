@@ -9,3 +9,4 @@ flet
 requests
 pandas
 pytz
+xlsxwriter
