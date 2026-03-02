@@ -69,6 +69,18 @@ with col_left:
     if not df.empty:
         # เตรียมข้อมูลสำหรับ Export ให้เหมือนกับที่แสดงบนหน้าจอ
         export_df = df[['vn', 'hn', 'name', 'vstdate', 'vsttime', 'department', 'pttype', 'pttypename', 'income',  'uc_money', 'paid_money', 'endpoint']].copy()
+
+        def format_time(val):
+                if pd.isna(val) or val == "": return "-"
+                try:
+                    return pd.to_datetime(str(val)).strftime('%H:%M')
+                except:
+                    return str(val)
+
+        export_df['vsttime'] = export_df['vsttime'].apply(format_time)
+        export_df['income'] = export_df['income'].apply(lambda x: f"{x:,.2f}")
+        export_df['uc_money'] = export_df['uc_money'].apply(lambda x: f"{x:,.2f}")
+        export_df['paid_money'] = export_df['paid_money'].apply(lambda x: f"{x:,.2f}")
         export_df['endpoint'] = export_df['endpoint'].apply(lambda val: f"✅ {val}" if pd.notna(val) and val != "" else "")
         export_df.columns = ['VN', 'HN', 'ชื่อ-สกุล', 'วันรับบริการ', 'เวลารับบริการ', 'แผนก',  'สิทธิ์', 'ชื่อสิทธิ์', 'ค่าใช้จ่าย', 'ลูกหนี้สิทธิ', 'ต้องจ่าย', 'Claim Code']
         
@@ -162,15 +174,39 @@ with col_right:
         st.markdown("<h4 style='color: #34495E; margin-bottom: 5px;'>Visit List</h4>", unsafe_allow_html=True)
 
         if not df.empty:
-            df_display = df[['vn', 'hn', 'name', 'vstdate', 'pttype', 'pttypename', 'uc_money', 'endpoint']].copy()
+            df_display = df[['vn', 'hn', 'name', 'vstdate', 'vsttime', 'department', 'pttype', 'pttypename', 'income', 'uc_money', 'paid_money', 'endpoint']].copy()
             
             def format_endpoint(val):
                 if pd.isna(val) or val == "": return ""
                 return f"✅ {val}"
+            
+            def format_time(val):
+                if pd.isna(val) or val == "": return "-"
+                try:
+                    return pd.to_datetime(str(val)).strftime('%H:%M')
+                except:
+                    return str(val)
+                
+            def mask_name(val):
+                if not val or pd.isna(val): return "-"
+                parts = str(val).split()
+                if len(parts) >= 2:
+                    first_name = parts[0]
+                    last_name = parts[1]
+                    masked_first = first_name[:3] + "*" * (len(first_name) - 3) if len(first_name) > 3 else first_name + "*"
+                    masked_last = last_name[:3] + "*" * (len(last_name) - 3) if len(last_name) > 3 else last_name + "*"
+                    return f"{masked_first} {masked_last}"
+                return str(val)[:3] + "***"
+
+            df_display['name'] = df_display['name'].apply(mask_name)
+
+            df_display['vsttime'] = df_display['vsttime'].apply(format_time)
                 
             df_display['endpoint'] = df_display['endpoint'].apply(format_endpoint)
+            df_display['income'] = df_display['income'].apply(lambda x: f"{x:,.2f}")
             df_display['uc_money'] = df_display['uc_money'].apply(lambda x: f"{x:,.2f}")
-            df_display.columns = ['VN', 'HN', 'ชื่อ-สกุล', 'วันรับบริการ', 'สิทธิ์', 'ชื่อสิทธิ์', 'ค่าใช้จ่าย', 'Claim Code']
+            df_display['paid_money'] = df_display['paid_money'].apply(lambda x: f"{x:,.2f}")
+            df_display.columns = ['VN', 'HN', 'ชื่อ-สกุล', 'วันรับบริการ', 'เวลารับบริการ', 'แผนก',  'สิทธิ์', 'ชื่อสิทธิ์', 'ค่าใช้จ่าย', 'ลูกหนี้สิทธิ์',  'ชำระเอง', 'Claim Code']
             
             st.dataframe(df_display, width='stretch', hide_index=True, height=550)
         else:

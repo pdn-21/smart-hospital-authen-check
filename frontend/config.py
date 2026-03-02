@@ -2,7 +2,7 @@ import streamlit as st
 import pytz
 
 # --- Configuration ---
-API_BASE_URL = "http://127.0.0.1:8000"
+API_BASE_URL = "http://127.0.0.1:8000/api"
 THAI_TZ = pytz.timezone('Asia/Bangkok')
 
 def init_session_state():
